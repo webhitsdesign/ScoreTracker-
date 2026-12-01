@@ -160,6 +160,7 @@ main { padding-bottom:max(42px,calc(env(safe-area-inset-bottom) + 28px)); }
 .tips-url a{color:var(--green2);font-weight:750}
 :root[data-theme="dark"] .tips-url a{color:#9ce0cb}
 @media(max-width:650px){.nav button[data-view="tips"]{grid-column:1/-1}}
+#dStatus{color:var(--green)}
 :root[data-theme="dark"] #dStatus{color:#fff}
 </style>
 <script>
@@ -236,7 +237,7 @@ main { padding-bottom:max(42px,calc(env(safe-area-inset-bottom) + 28px)); }
 </section>
 
 <section id="dominoGame" class="view">
- <div id="dStatus" class="panel" style="text-align:center;font-weight:850;color:var(--green)">Game in progress</div><div id="dCards" class="player-grid"></div>
+ <div id="dStatus" class="panel" style="text-align:center;font-weight:850">Game in progress</div><div id="dCards" class="player-grid"></div>
  <div class="panel"><div class="row" style="justify-content:space-between"><div><div class="label">Game target</div><b id="dTargetLabel">150 points</b></div><button class="danger" onclick="confirmNew('domino')">End / New Game</button></div></div>
 </section>
 
