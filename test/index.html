@@ -168,16 +168,27 @@ main { padding-bottom:max(42px,calc(env(safe-area-inset-bottom) + 28px)); }
 (function(){
  const id='G-X694B8V5QN', env='test', key='scoretrackerAnalyticsConsent_'+env;
  if((env==='test')!==(/^\/test(?:\/|$)/.test(location.pathname)))return;
- let enabled=false, loaded=false;
+ let enabled=false, loaded=false, status='Waiting for analytics consent';
  window.dataLayer=window.dataLayer||[];
- function gtag(){window.dataLayer.push(arguments)}
- function enable(){if(loaded)return;loaded=true;enabled=true;gtag('js',new Date());gtag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false,send_page_view:false});gtag('event','page_view',{send_to:id,page_location:location.origin+location.pathname,page_title:document.title});const tag=document.createElement('script');tag.async=true;tag.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.append(tag)}
- window.trackScoreEvent=function(name,type){if(!enabled)return;const params={send_to:id,app_environment:env};if(type==='Dominoes'||type==='Spades')params.game_type=type.toLowerCase();gtag('event',name,params)};
+ window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};
+ function report(message){status=message;const el=document.getElementById('gaTestStatus');if(el)el.textContent=message}
+ function enable(){
+  if(loaded)return;loaded=true;enabled=true;window['ga-disable-'+id]=false;
+  window.gtag('js',new Date());
+  window.gtag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false,send_page_view:false,debug_mode:true,page_location:location.origin+location.pathname,page_referrer:''});
+  window.gtag('event','page_view',{send_to:id,debug_mode:true,page_location:location.origin+location.pathname,page_title:document.title});
+  const tag=document.createElement('script');tag.async=true;tag.src='https://www.googletagmanager.com/gtag/js?id='+id;
+  report('Loading Google Analytics…');
+  tag.onload=()=>report('Google tag loaded. Check GA4 DebugView for received events.');
+  tag.onerror=()=>{loaded=false;enabled=false;report('Google tag blocked or unavailable. Check browser privacy settings or content blockers.')};
+  document.head.append(tag);
+ }
+ window.trackScoreEvent=function(name,type){if(!enabled)return;const params={send_to:id,app_environment:env,debug_mode:true,page_location:location.origin+location.pathname};if(type==='Dominoes'||type==='Spades')params.game_type=type.toLowerCase();window.gtag('event',name,params)};
  function get(){try{return localStorage.getItem(key)}catch(e){return null}}
  function set(v){try{localStorage.setItem(key,v)}catch(e){}}
- function settings(){const old=document.getElementById('analyticsConsentPanel');if(old){old.hidden=false;return}const panel=document.createElement('div');panel.id='analyticsConsentPanel';panel.style.cssText='position:fixed;bottom:12px;left:12px;right:12px;max-width:520px;margin:auto;background:var(--card,#fff);color:var(--ink,#172522);padding:16px;border:1px solid #aaa;border-radius:12px;z-index:9999;box-shadow:0 4px 20px #0003';panel.innerHTML='<b>Optional usage analytics</b><p>Google Analytics helps us understand visits and game activity. Player names and scores are not sent. You can decline or change your choice anytime. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google privacy policy</a>.</p><button type="button" class="primary">Allow analytics</button> <button type="button" class="secondary">Decline</button>';const buttons=panel.querySelectorAll('button');buttons[0].onclick=()=>{set('yes');panel.hidden=true;if(loaded&&!enabled){location.reload();return}enable()};buttons[1].onclick=()=>{set('no');enabled=false;window['ga-disable-'+id]=true;panel.hidden=true};document.body.append(panel)}
+ function settings(){const old=document.getElementById('analyticsConsentPanel');if(old){old.hidden=false;return}const panel=document.createElement('div');panel.id='analyticsConsentPanel';panel.style.cssText='position:fixed;bottom:12px;left:12px;right:12px;max-width:520px;margin:auto;background:var(--card,#fff);color:var(--ink,#172522);padding:16px;border:1px solid #aaa;border-radius:12px;z-index:9999;box-shadow:0 4px 20px #0003';panel.innerHTML='<b>Optional usage analytics</b><p>Google Analytics helps us understand visits and game activity. Player names and scores are not sent. You can decline or change your choice anytime. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google privacy policy</a>.</p><button type="button" class="primary">Allow analytics</button> <button type="button" class="secondary">Decline</button>';const buttons=panel.querySelectorAll('button');buttons[0].onclick=()=>{set('yes');panel.hidden=true;if(loaded&&!enabled){location.reload();return}enable()};buttons[1].onclick=()=>{set('no');enabled=false;window['ga-disable-'+id]=true;report('Analytics declined');panel.hidden=true};document.body.append(panel)}
  if(get()==='yes')enable();
- document.addEventListener('DOMContentLoaded',()=>{const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent='Analytics privacy settings';button.style.cssText='display:block;margin:12px auto 24px;font-size:12px';button.onclick=settings;document.body.append(button);if(!get())settings()});
+ document.addEventListener('DOMContentLoaded',()=>{const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent='Analytics privacy settings';button.style.cssText='display:block;margin:12px auto 24px;font-size:12px';button.onclick=settings;document.body.append(button);const diag=document.createElement('div');diag.className='panel';diag.style.cssText='max-width:520px;margin:12px auto';diag.innerHTML='<b>TEST analytics diagnostics</b><p class="note">Measurement ID: '+id+'</p><p id="gaTestStatus" role="status"></p><button type="button" class="secondary">Send test event</button>';diag.querySelector('button').onclick=()=>{if(get()!=='yes'){settings();return}if(!enabled)enable();if(enabled){window.trackScoreEvent('scoretracker_test');report('Test event queued. Verify scoretracker_test in GA4 DebugView.')}};document.body.append(diag);report(get()==='no'?'Analytics declined':status);if(!get())settings()});
 })();
 </script>
 <meta name="robots" content="noindex,nofollow"><meta property="og:title" content="ScoreTracker — Dominoes and Spades Scorekeeper"><meta property="og:description" content="Free mobile scorekeeper, round previews, championships and game statistics."><link rel="canonical" href="https://scoretracker.webhitsdesign.com/"><link rel="manifest" href="./manifest.webmanifest"></head>
